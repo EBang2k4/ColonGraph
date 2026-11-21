@@ -1,0 +1,165 @@
+{
+  "rows": [
+    {
+      "scene": "transverse",
+      "PSNR": 31.796907110214235,
+      "SSIM": 0.9472124010324479,
+      "LPIPS_A": 0.22908495791256428,
+      "LPIPS_V": 0.3522391936182976,
+      "RGB_L1": 0.012112958913203329,
+      "RGB_MSE": 0.0011185408273013309,
+      "Depth_MSE_normalized": 0.0004756831022132246,
+      "Depth_MSE_raw": 0.03712198525900021,
+      "Fold_RGB_PSNR": 27.40499895095825,
+      "Fold_Depth_RMSE_normalized": 0.041189089436084035,
+      "Fold_Depth_RMSE": 0.36643683262169363,
+      "fold_pixels": 42249.855,
+      "CH": 0.09786759192060906,
+      "HD95": 0.6617329595874591,
+      "CH_pred_to_GT": 0.03151829064218406,
+      "CH_GT_to_pred": 0.06634930127842502,
+      "HD95_pred_to_GT": 0.3690095127524274,
+      "HD95_GT_to_pred": 0.6617329595874591,
+      "image_gradient_L1": 0.004432218562578782,
+      "TRAIN_PSNR": 42.92000165939331,
+      "TEST_PSNR": 31.796907110214235,
+      "FPS": 71.23729092450816,
+      "CUDA_FPS": 72.24098349128015,
+      "peak_VRAM_MiB": 1374.68310546875,
+      "training_wall_seconds": 4169.513142849988,
+      "gamma_auto": 0.99951955488659,
+      "boundary_count": 55929,
+      "blind_locked_count": 30000,
+      "truly_blind_count": 27046,
+      "admitted_count": 25929,
+      "TRAIN_TEST_PSNR_gap": 11.123094549179072
+    },
+    {
+      "scene": "sigmoid2",
+      "PSNR": 29.166713661617703,
+      "SSIM": 0.7534547729624642,
+      "LPIPS_A": 0.3696383879416519,
+      "LPIPS_V": 0.40279578003618455,
+      "RGB_L1": 0.021642914817978937,
+      "RGB_MSE": 0.0014764404695597477,
+      "Depth_MSE_normalized": 0.009501192227212919,
+      "Prior_Depth_MSE_raw": 16415.528767903645,
+      "Fold_RGB_PSNR": 30.503123336368137,
+      "Fold_Depth_RMSE_normalized": 0.15875875328977904,
+      "Prior_Fold_Depth_RMSE": 218.43525483873157,
+      "fold_pixels": 35374.444444444445,
+      "image_gradient_L1": 0.015599369511215223,
+      "TRAIN_PSNR": 29.6233399406312,
+      "TEST_PSNR": 29.166713661617703,
+      "FPS": 49.2931777943908,
+      "CUDA_FPS": 50.12549646966524,
+      "peak_VRAM_MiB": 1743.03076171875,
+      "training_wall_seconds": 5517.193243501999,
+      "gamma_auto": 2.9279221580885238e-12,
+      "boundary_count": 108146,
+      "blind_locked_count": 55342,
+      "truly_blind_count": 55341,
+      "admitted_count": 52804,
+      "TRAIN_TEST_PSNR_gap": 0.4566262790134985
+    }
+  ],
+  "targets": {
+    "transverse": {
+      "v6_8_requested": {
+        "TEST_PSNR": {
+          "value": 31.796907110214235,
+          "operator": ">=",
+          "target": 34.5,
+          "passed": false
+        },
+        "Fold_RGB_PSNR": {
+          "value": 27.40499895095825,
+          "operator": ">=",
+          "target": 29.26,
+          "passed": false
+        },
+        "CH": {
+          "value": 0.09786759192060906,
+          "operator": "<=",
+          "target": 0.064,
+          "passed": false
+        },
+        "CH_pred_to_GT": {
+          "value": 0.03151829064218406,
+          "operator": "<=",
+          "target": 0.028,
+          "passed": false
+        },
+        "CH_GT_to_pred": {
+          "value": 0.06634930127842502,
+          "operator": "<=",
+          "target": 0.049,
+          "passed": false
+        },
+        "HD95": {
+          "value": 0.6617329595874591,
+          "operator": "<=",
+          "target": 0.56,
+          "passed": false
+        },
+        "HD95_pred_to_GT": {
+          "value": 0.3690095127524274,
+          "operator": "<=",
+          "target": 0.3,
+          "passed": false
+        },
+        "HD95_GT_to_pred": {
+          "value": 0.6617329595874591,
+          "operator": "<=",
+          "target": 0.54,
+          "passed": false
+        }
+      },
+      "historical_secondary": {
+        "Depth_MSE_raw": {
+          "value": 0.03712198525900021,
+          "operator": "<=",
+          "target": 0.025,
+          "passed": false
+        },
+        "Depth_MSE_normalized": {
+          "value": 0.0004756831022132246,
+          "operator": "<=",
+          "target": 0.00031,
+          "passed": false
+        }
+      }
+    },
+    "sigmoid2": {
+      "v6_8_requested": {
+        "TEST_PSNR": {
+          "value": 29.166713661617703,
+          "operator": ">=",
+          "target": 29.22,
+          "passed": false
+        },
+        "Fold_RGB_PSNR": {
+          "value": 30.503123336368137,
+          "operator": ">=",
+          "target": 30.55,
+          "passed": false
+        }
+      },
+      "historical_secondary": {
+        "Fold_RGB_PSNR": {
+          "value": 30.503123336368137,
+          "operator": ">=",
+          "target": 30.57,
+          "passed": false
+        },
+        "LPIPS_A": {
+          "value": 0.3696383879416519,
+          "operator": "<=",
+          "target": 0.348,
+          "passed": false
+        }
+      }
+    }
+  },
+  "target_provenance": "v6.8: Fold sigmoid2>=30.55; predicted geometry goals CH<=.064 and HD95<=.56 are experimental targets. Earlier stricter Fold/depth/LPIPS shown separately."
+}

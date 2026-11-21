@@ -1,0 +1,16 @@
+{
+  "pass_": true,
+  "run": "/media/robot/data_00/colongraph_experiments/sc16_v6_clean_plus_preflight/sigmoid2",
+  "iteration": 12,
+  "geometry_nodes": 2000,
+  "appearance_nodes": 2000,
+  "harmonic_controllers": 150,
+  "exact_model_Adam_reload": true,
+  "EMA_rate": 0.002000000000005856,
+  "coarse_steps": 100,
+  "fine_steps": 12,
+  "TRAIN_TEST_render_finite": true,
+  "SC16_frozen": true,
+  "no_forward_filters": true,
+  "gamma_auto": 2.9279165477354904e-12
+}

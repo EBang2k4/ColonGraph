@@ -1,0 +1,47 @@
+test_boundary_j8_prior_gradient_and_cold_reload (test_clean_plus.CleanTests) ... ok
+test_boundary_native_and_interpolated_factors (test_clean_plus.CleanTests) ... ok
+test_channel_gate_and_micro_native_endpoints (test_clean_plus.CleanTests) ... ok
+test_coherence_weights_only_node_canon_gradients (test_clean_plus.CleanTests) ... ok
+test_depth_schedules_reset_order_and_held_geometry (test_clean_plus.CleanTests) ... ok
+test_ema_once_after_optimizer_and_native_moments (test_clean_plus.CleanTests) ... /home/robot/thanhnc/colongraph/.env/lib/python3.9/site-packages/matplotlib/_fontconfig_pattern.py:64: PyparsingDeprecationWarning: 'oneOf' deprecated - use 'one_of'
+  prop = Group((name + Suppress("=") + comma_separated(value)) | oneOf(_CONSTANTS))
+/home/robot/thanhnc/colongraph/.env/lib/python3.9/site-packages/matplotlib/_fontconfig_pattern.py:85: PyparsingDeprecationWarning: 'parseString' deprecated - use 'parse_string'
+  parse = parser.parseString(pattern)
+/home/robot/thanhnc/colongraph/.env/lib/python3.9/site-packages/matplotlib/_fontconfig_pattern.py:89: PyparsingDeprecationWarning: 'resetCache' deprecated - use 'reset_cache'
+  parser.resetCache()
+/home/robot/thanhnc/colongraph/.env/lib/python3.9/site-packages/matplotlib/_mathtext.py:45: PyparsingDeprecationWarning: 'enablePackrat' deprecated - use 'enable_packrat'
+  ParserElement.enablePackrat()
+In /home/robot/thanhnc/colongraph/.env/lib/python3.9/site-packages/matplotlib/mpl-data/stylelib/classic.mplstyle: 'parseString' deprecated - use 'parse_string'
+In /home/robot/thanhnc/colongraph/.env/lib/python3.9/site-packages/matplotlib/mpl-data/stylelib/classic.mplstyle: 'resetCache' deprecated - use 'reset_cache'
+ok
+test_fold_loss_uses_input_depth_and_only_selected_pixels (test_clean_plus.CleanTests) ... ok
+test_gamma_rational_train_observations (test_clean_plus.CleanTests) ... ok
+test_native_graph_builders_and_macro_forward_unchanged (test_clean_plus.CleanTests) ... ok
+test_normalized_depth_gradient_metric_endpoint_50x_late (test_clean_plus.CleanTests) ... ok
+test_raw_tail_formula_and_gradients (test_clean_plus.CleanTests) ... ok
+test_rgb_endpoints_and_linear_interpolation (test_clean_plus.CleanTests) ... ok
+test_sampler_interpolates_without_uniform_queue (test_clean_plus.CleanTests) ... ok
+test_trunk_initialization_and_gamma_zero_exact_v5 (test_clean_plus.CleanTests) ... ok
+test_u8_boundary_scales_forward_and_m2_field_only (test_clean_plus.CleanTests) ... ok
+test_intrinsic_strain_ignores_rigid_motion (test_sc16_graphs.J8AndU8Tests) ... ok
+test_j8_growth_preserves_k4_and_all_new_nodes_connect (test_sc16_graphs.J8AndU8Tests) ... ok
+test_u8_zero_shock_ramp_handshake_and_learning_gradient (test_sc16_graphs.J8AndU8Tests) ... ok
+test_dijkstra_six_neighbors_are_symmetrized (test_sc16_graphs.SC16GraphTests) ... ok
+test_g3_decoder_insertion_is_exact_zero_shock (test_sc16_graphs.SC16GraphTests) ... ok
+test_g3_uses_16_train_times_and_does_not_modify_sc16 (test_sc16_graphs.SC16GraphTests) ... ok
+test_k4_repair_preserves_compatible_rows_and_input (test_sc16_graphs.SC16GraphTests) ... ok
+test_rejects_legacy_or_truncated_neighbor_arrays (test_sc16_graphs.SC16GraphTests) ... ok
+test_surface_uses_columns_13_to_16_and_shared_main_k4 (test_sc16_graphs.SC16GraphTests) ... ok
+test_canonical_anchor_penalty_is_translation_invariant (test_sc16_math.SC16MathTests) ... ok
+test_chunking_does_not_change_graph (test_sc16_math.SC16MathTests) ... ok
+test_coarse_formula_and_gradient_match (test_sc16_math.SC16MathTests) ... ok
+test_duplicate_points_exclude_self_and_have_finite_bandwidth (test_sc16_math.SC16MathTests) ... ok
+test_ema_order_guards_and_cold_reload_preserve_anchor (test_sc16_math.SC16MathTests) ... ok
+test_invalid_inputs_fail_before_state_mutation (test_sc16_math.SC16MathTests) ... ok
+test_m2_formula_and_all_three_gradients_match (test_sc16_math.SC16MathTests) ... ok
+test_pca48_selection_bandwidth_and_weights_match_independent_reference (test_sc16_math.SC16MathTests) ... ok
+
+----------------------------------------------------------------------
+Ran 32 tests in 3.840s
+
+OK

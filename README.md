@@ -1,80 +1,80 @@
-# ColonSplat: Reconstruction of Peristaltic Motion in Colonoscopy with Dynamic Gaussian Splatting  
+# ColonGraph — SC16 Plus NoGamma
 
-## Clone repository
+Frozen baseline **`SC16_no_gamma_relative_v1`**, derived from `SC16_v6_clean_plus` and used for six completed EndoMapper/DynamicColon runs. This branch contains the original NoGamma training mathematics, separate from the later seven-mode surface ablation.
 
-```bash
-git clone --recursive https://github.com/wMito/ColonSplat.git
-cd ColonSplat
-```
+## Protocol
 
-## Environment
+- Fresh seed0: **100 coarse +30,000 fine Adam updates**, preserving canonical Adam moments at the handoff.
+- **2,000 FPS geometry nodes +2,000 fixed appearance nodes**; no extra400 importance nodes.
+- Fixed PCA48-candidate/PCA16-normal SC16 after coarse; G3 at fine2k; graph-connected **spatial-prior J8** at5k; native TRAIN-selected U8 at10k (1..150 feasible controllers).
+- Full `37 →96 →96` Tri-Head; Micro cap `.003*a`, ramp6k..10k, visibility reliability `.25+.75*v_norm`.
+- No gamma calibration, last32-channel gate, boundary scan/damping, opacity reset/restore/floor, EyeLight or CovTransport.
+- Fine M2 `.01*(E_node+E_micro+E_canon)`, **EMA `.002` after Adam**.
+- Depth: `.25*L1` between independently max-normalized valid prediction/target depths, denominator floor `1e-6`. **No raw-depth or tail-depth loss.**
+- RGB Charbonnier `.8→.4`, D-SSIM `.2`, MSE `2→5` over10k..30k; fold RGB `.03`, flatness `.0008` schedules retained.
+- Sampling after2k: 75% uniform +25% residual. Only **Fine1000 and Fine30000** model snapshots, plus required graph/statistics artifacts.
 
-Install conda environment. Please note we use gaussian rasterizer from https://github.com/HKUST-SAIL/RaDe-GS.  
+See [NO_GAMMA.md](NO_GAMMA.md), [active configuration](configs/sc16_no_gamma.json), [trainer](baseline/training.py) and [loss/schedules](baseline/unified.py). Historical clean_plus documents under `docs/` describe the parent baseline. The parent README is archived at [docs/legacy/CLEAN_PLUS_README.md](docs/legacy/CLEAN_PLUS_README.md).
 
-```bash
-conda create -n env python=3.9 
-conda activate env
-
-pip install torch==2.4.1 torchvision==0.19.1 torchaudio==2.4.1 --index-url https://download.pytorch.org/whl/cu121
-
-python -m pip install "setuptools<81"
-pip install cuvs-cu12 --extra-index-url https://pypi.nvidia.com
-
-pip install -r requirements.txt
-
-pip install --no-build-isolation submodules/diff-gaussian-rasterization-radegs
-pip install --no-build-isolation submodules/simple-knn
-
-```
-
-## To run training, testing and visualisation simply run:
-```bash
-# Train on C3VDv2
-bash run.sh
-# Train on DynamicColon
-bash run_custom_ds.sh
-```
-
-## Stable B1-bbox + R6 baseline
-
-The reproducible backup baseline is tagged `b1-bbox-r6-stable-v1`. It uses
-standard deterministic FPS, a fixed 2,000-node K=4 inverse-distance graph,
-direct node translation with bbox-normalized node-MLP coordinates, and the R6
-node-conditioned residual appearance branch (8-D node feature, 16-D Gaussian
-embedding, 13-D time encoding, `37-64-64-3`, `0.3*tanh`, multiplicative color,
-`lambda_res=0`). Weighted FPS and adaptive-node changes are intentionally not
-part of this revision.
-
-Run the matched protocol with:
+## Install with Miniconda
 
 ```bash
-bash run_joint_b1_bbox_r6.sh full c1_sigmoid2_t4_v4
+git clone --branch baseline/sc16-plus-nogamma https://github.com/EBang2k4/ColonGraph.git
+cd ColonGraph
+conda env create -f environment.yml
+conda activate colongraph_sc16
+bash scripts/install.sh
 ```
 
-The completed `c1_sigmoid2_t4_v4` run reached PSNR `27.4416`, SSIM `0.70838`,
-LPIPS-Alex `0.52820`, and Depth MSE `0.00210943`. Its local checkpoint remains
-at `output/joint_b1_bbox_r6/c1_sigmoid2_t4_v4/point_cloud/iteration_30000`;
-generated checkpoints and datasets are intentionally excluded from Git. See
-[`docs/joint_b1_bbox_r6_results.md`](docs/joint_b1_bbox_r6_results.md) for the
-protocol, efficiency measurements, and checkpoint audit.
+Tested environment: Python3.9, PyTorch2.6.0+cu126, CUDA toolkit12.6. CUDA extensions and GLM headers are vendored as source and must be compiled on the target machine. This branch needs no Git submodule download. Select an existing Conda environment using `COLONGRAPH_CONDA_PREFIX=/absolute/conda/environment`. `docs/environment/` records historical provenance, including machine-specific paths; use the commands above for installation.
 
-## Data:  
+## Run
 
-All data used in our work is available here: https://zenodo.org/records/18763383
+```bash
+# Prepared EndoMapper: dataset.json + pose.txt + color/ + depth/
+CUDA_VISIBLE_DEVICES=0 bash run.sh /absolute/endomapper/scene /absolute/new_output
 
+# DynamicColon benchmark: GT PLY initialization, TRAIN160 / supplied TEST200
+CUDA_VISIBLE_DEVICES=1 bash run.sh /absolute/DynamicColon/data_transverse /absolute/new_output
 
-## Acknowledgements:  
-We thank the authors of publicly available repositories: 
-- [ENDO-4DGX](https://github.com/lastbasket/Endo-4DGX). 
-- [EndoPlanar](https://github.com/ThatphumCpre/EndoPlanar)
-- [SurgicalGS](https://github.com/neneyork/SurgicalGS)
-- [Endo-4DGS](https://github.com/lastbasket/Endo-4DGS)
-- [Deform3DGS](https://github.com/jinlab-imvr/Deform3DGS)
-- [RADE-GS](https://github.com/HKUST-SAIL/RaDe-GS)
-- [C3VDv2](https://durrlab.github.io/C3VDv2/) - we used C3VDv2 meshes to create DynamicColon.
+# Native C3VDv2: pose.txt + color/ + depth/, optional input points3d.ply
+CUDA_VISIBLE_DEVICES=0 bash run.sh /absolute/coloncrafter/c1_sigmoid2_t4_v4 /absolute/new_output
+```
 
+Use a new output directory, at most one scene per GPU. The wrapper verifies source, trains, cold-reloads both saved checkpoints, evaluates full TEST and exports TRAIN/TEST renders. Metrics: `evaluation/iteration_30000_no_gamma_relative/summary.json`; progress: `status.json`.
 
-## Implementation notes on fair comparison with baselines
-- We noticed diffrent baselines have differently implemented `LPIPS` measurement (input normalization). We pass image in range 0-1 and use normalization inside model. We applied the same computation for all baselines (see how we do it in `utils/image_utils.py/lpips_score`).  
-- For fair comparison of geometry, we do not use densification and pruning for baseline methods on DynamicColon. We mostly do not want to prune Gaussians which could potentially lower the scores CH and HD95 for other baselines. We densely initialize Gaussians with point cloud from Blender which should be sufficient for reconstruction.  
-- Baseline methods handle depth differently - some relying on normalized depth, others on metric depth - their original depth losses are not always directly compatible with AnyDepth/ColonCrafter depth maps. This in practice led to convergence issues. To ensure a fair comparison, we apply the same L1 depth loss on normalized depth maps across all methods. We also tune depth loss weights and training iterations for each baseline to obtain the most satisfactory renderings and consistent geometry for each method.
+Portable dataset adapters are included under `tools/`:
+
+- **EndoMapper:** intrinsics/splits/time from prepared `dataset.json`; native first TRAIN RGB-D backprojection. Input PLY files are not read. Estimated depth is a prior, not metric GT. Dataset preparation and prior-depth generation remain external.
+- **DynamicColon:** all vertices of `ply/pc_0001.ply` initialize Gaussians. Root TRAIN160; native holdout40 excluded; separately supplied TEST200. Per-frame GT PLY is evaluation-only. The adapter enforces the200-frame benchmark structure.
+- **C3VDv2:** unchanged native loader and every8th holdout convention; uses dataset `points3d.ply` if available, otherwise monocular backprojection.
+
+Individual phases:
+
+```bash
+source activate.sh
+python -B tools/entry.py validate -s /absolute/dataset -m /absolute/input_validation.json
+python -B tools/entry.py train -s /absolute/dataset -m /absolute/new_output
+python -B tools/entry.py cold -s /absolute/dataset -m /absolute/output --iteration 1000
+python -B tools/entry.py cold -s /absolute/dataset -m /absolute/output --iteration 30000
+python -B tools/entry.py metrics -s /absolute/dataset -m /absolute/output
+python -B tools/entry.py render -s /absolute/dataset -m /absolute/output
+```
+
+Optional `train --smoke` compresses fine milestones into12 updates; this is a plumbing check, not a30k quality benchmark. `metrics --max_frames N` marks a partial metric probe. Standard `run.sh` always executes the full protocol.
+
+## Verification and results
+
+```bash
+source activate.sh
+python -B scripts/verify_source.py
+python -B -m unittest discover -s tests_no_gamma -v
+```
+
+[Provenance](docs/NOGAMMA_PROVENANCE.json) records the original frozen source hashes. Model, loss, schedule, topology, optimizer and checkpoint code are unchanged. Packaging only updates documentation, metadata, wrappers and adapter checkout paths. [Six-scene metrics](docs/no_gamma_results.json) are from historical completed runs, not fresh training during publication.
+
+EndoMapper depth errors use a monocular prior. DynamicColon geometry is measured in native dataset coordinates; conversion to millimeters is not verified. Training time includes graph setup and requested saves. Datasets, checkpoints, rendered images, Conda environments and compiled CUDA binaries are not included.
+
+## License
+
+Keep the root [LICENSE](LICENSE) and dependency notices. Gaussian-rasterization and simple-knn licensing is supplied in their respective `submodules/` directories and retains upstream terms. This source package grants no additional dataset or model-weight rights.

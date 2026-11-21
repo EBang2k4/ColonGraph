@@ -55,6 +55,14 @@ def l1_loss(network_output, gt, mask=None, depth=False):
 def l2_loss(network_output, gt):
     return ((network_output - gt) ** 2).mean()
 
+
+def canonical_xyz_laplacian(xyz, neighbor_indices):
+    raise RuntimeError('L_KNN99 is forbidden; use EMA self-anchored SC16 M2')
+
+
+def L_KNN99(*args, **kwargs):
+    raise RuntimeError('L_KNN99 is forbidden in SC16_v4_clean')
+
 def gaussian(window_size, sigma):
     gauss = torch.Tensor([exp(-(x - window_size // 2) ** 2 / float(2 * sigma ** 2)) for x in range(window_size)])
     return gauss / gauss.sum()

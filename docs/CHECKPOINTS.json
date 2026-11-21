@@ -1,0 +1,17 @@
+{
+  "format": "SC16_v6_clean_plus_v1",
+  "run_root": "/home/robot/thanhnc/colongraph/experiments/sc16_v6_clean_plus/run_01",
+  "included_in_source_archive": false,
+  "scenes": {
+    "transverse": {
+      "run": "/home/robot/thanhnc/colongraph/experiments/sc16_v6_clean_plus/run_01/transverse",
+      "checkpoint": "/home/robot/thanhnc/colongraph/experiments/sc16_v6_clean_plus/run_01/transverse/fine_state_30000.pth",
+      "point_cloud": "/home/robot/thanhnc/colongraph/experiments/sc16_v6_clean_plus/run_01/transverse/point_cloud/iteration_30000"
+    },
+    "sigmoid2": {
+      "run": "/home/robot/thanhnc/colongraph/experiments/sc16_v6_clean_plus/run_01/sigmoid2",
+      "checkpoint": "/home/robot/thanhnc/colongraph/experiments/sc16_v6_clean_plus/run_01/sigmoid2/fine_state_30000.pth",
+      "point_cloud": "/home/robot/thanhnc/colongraph/experiments/sc16_v6_clean_plus/run_01/sigmoid2/point_cloud/iteration_30000"
+    }
+  }
+}

@@ -1,0 +1,49 @@
+{
+  "protocol": "SC16_no_gamma_relative_v1",
+  "training_model_source_byte_identical": true,
+  "cpu_tests": {
+    "suite": "tests_no_gamma",
+    "passed": 6
+  },
+  "python_shell_syntax": "PASS",
+  "cold_reload": {
+    "endomapper_Fine1000": {
+      "pass_": true,
+      "iteration": 1000,
+      "protocol": "SC16_no_gamma_relative_v1",
+      "exact_model_Adam_reload": true,
+      "TRAIN_TEST_render_finite": true,
+      "no_gamma": true,
+      "no_boundary_damping": true,
+      "full96": true,
+      "coarse_Adam_steps": 100,
+      "fine_Adam_steps": 1000
+    },
+    "dynamic_Fine1000": {
+      "pass_": true,
+      "iteration": 1000,
+      "protocol": "SC16_no_gamma_relative_v1",
+      "exact_model_Adam_reload": true,
+      "TRAIN_TEST_render_finite": true,
+      "no_gamma": true,
+      "no_boundary_damping": true,
+      "full96": true,
+      "coarse_Adam_steps": 100,
+      "fine_Adam_steps": 1000
+    },
+    "dynamic_Fine30000": {
+      "pass_": true,
+      "iteration": 30000,
+      "protocol": "SC16_no_gamma_relative_v1",
+      "exact_model_Adam_reload": true,
+      "TRAIN_TEST_render_finite": true,
+      "no_gamma": true,
+      "no_boundary_damping": true,
+      "full96": true,
+      "coarse_Adam_steps": 100,
+      "fine_Adam_steps": 30000
+    }
+  },
+  "new_training_run": false,
+  "datasets_or_checkpoints_in_repository": false
+}
