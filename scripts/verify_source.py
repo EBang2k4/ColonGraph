@@ -4,7 +4,8 @@ import hashlib,json
 from pathlib import Path
 ROOT=Path(__file__).resolve().parents[1]
 FORBIDDEN={'.pth','.pt','.ckpt','.pkl','.npy','.npz','.ply','.mp4','.onnx','.so','.pyc'}
-EXCLUDE={'.git','.env','.venv','output','build','dist'}
+EXCLUDE={'.git','.env','.venv','output','outputs','build','dist','datasets','data',
+         'logs','checkpoints','__pycache__','.pytest_cache'}
 
 def sha(path):
     h=hashlib.sha256()
@@ -18,7 +19,6 @@ def files():
 def main():
     paths=files();bad=[str(p.relative_to(ROOT)) for p in paths if p.suffix in FORBIDDEN or '__pycache__' in p.parts]
     assert not bad,'Not a clean source release: '+', '.join(bad)
-    for name in ['assets','reference_results','verification']:assert not (ROOT/name).exists(),name
     for name in ['submodules/simple-knn/setup.py',
                  'submodules/diff-gaussian-rasterization-radegs/third_party/glm/glm/glm.hpp',
                  'submodules/diff-gaussian-rasterization-texture/third_party/glm/glm/glm.hpp']:

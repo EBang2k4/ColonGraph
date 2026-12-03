@@ -1,4 +1,4 @@
-name: colongraph_sc16
+name: colongraph
 channels:
   - conda-forge
 dependencies:

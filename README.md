@@ -1,80 +1,161 @@
-# ColonGraph — SC16 Plus NoGamma
+# ColonGraph
 
-Frozen baseline **`SC16_no_gamma_relative_v1`**, derived from `SC16_v6_clean_plus` and used for six completed EndoMapper/DynamicColon runs. This branch contains the original NoGamma training mathematics, separate from the later seven-mode surface ablation.
+**Surface-aware graph-guided Gaussian splatting for dynamic colonoscopy reconstruction.**
 
-## Protocol
+ColonGraph represents a dynamic scene with canonical 3D Gaussians controlled by a sparse deformation graph. Surface-aware neighborhoods encourage coherent motion along the colon wall, while learned node blending, harmonic motion and a shared appearance–micro network recover local deformation and time-varying color.
 
-- Fresh seed0: **100 coarse +30,000 fine Adam updates**, preserving canonical Adam moments at the handoff.
-- **2,000 FPS geometry nodes +2,000 fixed appearance nodes**; no extra400 importance nodes.
-- Fixed PCA48-candidate/PCA16-normal SC16 after coarse; G3 at fine2k; graph-connected **spatial-prior J8** at5k; native TRAIN-selected U8 at10k (1..150 feasible controllers).
-- Full `37 →96 →96` Tri-Head; Micro cap `.003*a`, ramp6k..10k, visibility reliability `.25+.75*v_norm`.
-- No gamma calibration, last32-channel gate, boundary scan/damping, opacity reset/restore/floor, EyeLight or CovTransport.
-- Fine M2 `.01*(E_node+E_micro+E_canon)`, **EMA `.002` after Adam**.
-- Depth: `.25*L1` between independently max-normalized valid prediction/target depths, denominator floor `1e-6`. **No raw-depth or tail-depth loss.**
-- RGB Charbonnier `.8→.4`, D-SSIM `.2`, MSE `2→5` over10k..30k; fold RGB `.03`, flatness `.0008` schedules retained.
-- Sampling after2k: 75% uniform +25% residual. Only **Fine1000 and Fine30000** model snapshots, plus required graph/statistics artifacts.
+## Overview
 
-See [NO_GAMMA.md](NO_GAMMA.md), [active configuration](configs/sc16_no_gamma.json), [trainer](baseline/training.py) and [loss/schedules](baseline/unified.py). Historical clean_plus documents under `docs/` describe the parent baseline. The parent README is archived at [docs/legacy/CLEAN_PLUS_README.md](docs/legacy/CLEAN_PLUS_README.md).
+- **Sparse geometry control:** 2,000 control nodes predict translation, rotation and scale with a shared position–time MLP.
+- **Surface-aware motion:** a fixed 16-neighbor Gaussian graph supports structural regularization; graph message passing refines node translations.
+- **Learned blending:** each Gaussian starts with four control nodes and expands to eight graph-connected nodes with trainable blending weights.
+- **Appearance and local detail:** a shared 96-channel network predicts RGB gain, RGB bias and bounded micro displacement. A separate fixed graph contains 2,000 appearance nodes.
+- **Unified optimization:** relative-depth supervision and continuous schedules are shared across supported datasets.
 
-## Install with Miniconda
+## Installation
+
+### Clone the repository
 
 ```bash
-git clone --branch baseline/sc16-plus-nogamma https://github.com/EBang2k4/ColonGraph.git
+git clone https://github.com/EBang2k4/ColonGraph.git
 cd ColonGraph
+```
+
+### Create the environment
+
+The tested setup uses **Linux, Miniconda, Python 3.9, PyTorch 2.6.0 and CUDA 12.6**. An NVIDIA GPU and CUDA compiler are required.
+
+```bash
 conda env create -f environment.yml
-conda activate colongraph_sc16
+conda activate colongraph
 bash scripts/install.sh
 ```
 
-Tested environment: Python3.9, PyTorch2.6.0+cu126, CUDA toolkit12.6. CUDA extensions and GLM headers are vendored as source and must be compiled on the target machine. This branch needs no Git submodule download. Select an existing Conda environment using `COLONGRAPH_CONDA_PREFIX=/absolute/conda/environment`. `docs/environment/` records historical provenance, including machine-specific paths; use the commands above for installation.
+The installer builds the bundled [RaDe-GS](https://github.com/HKUST-SAIL/RaDe-GS) rasterizer and `simple-knn` extensions. Their source and GLM headers are included; a recursive clone is unnecessary.
 
-## Run
+Check the installation:
 
 ```bash
-# Prepared EndoMapper: dataset.json + pose.txt + color/ + depth/
-CUDA_VISIBLE_DEVICES=0 bash run.sh /absolute/endomapper/scene /absolute/new_output
-
-# DynamicColon benchmark: GT PLY initialization, TRAIN160 / supplied TEST200
-CUDA_VISIBLE_DEVICES=1 bash run.sh /absolute/DynamicColon/data_transverse /absolute/new_output
-
-# Native C3VDv2: pose.txt + color/ + depth/, optional input points3d.ply
-CUDA_VISIBLE_DEVICES=0 bash run.sh /absolute/coloncrafter/c1_sigmoid2_t4_v4 /absolute/new_output
+python -B scripts/check_environment.py
 ```
 
-Use a new output directory, at most one scene per GPU. The wrapper verifies source, trains, cold-reloads both saved checkpoints, evaluates full TEST and exports TRAIN/TEST renders. Metrics: `evaluation/iteration_30000_no_gamma_relative/summary.json`; progress: `status.json`.
+For an existing Conda environment, activate it first or set `COLONGRAPH_CONDA_PREFIX` to its absolute path. See [installation notes](docs/installation.md) for CUDA/compiler troubleshooting.
 
-Portable dataset adapters are included under `tools/`:
+## Data preparation
 
-- **EndoMapper:** intrinsics/splits/time from prepared `dataset.json`; native first TRAIN RGB-D backprojection. Input PLY files are not read. Estimated depth is a prior, not metric GT. Dataset preparation and prior-depth generation remain external.
-- **DynamicColon:** all vertices of `ply/pc_0001.ply` initialize Gaussians. Root TRAIN160; native holdout40 excluded; separately supplied TEST200. Per-frame GT PLY is evaluation-only. The adapter enforces the200-frame benchmark structure.
-- **C3VDv2:** unchanged native loader and every8th holdout convention; uses dataset `points3d.ply` if available, otherwise monocular backprojection.
+ColonGraph supports **C3VDv2, DynamicColon and prepared EndoMapper sequences**. The C3VDv2/DynamicColon data used by ColonSplat is available on [Zenodo](https://zenodo.org/records/18763383). Download the datasets separately and follow their license terms.
 
-Individual phases:
+```text
+datasets/
+├── C3VDv2/<scene>/
+│   ├── color/
+│   ├── depth/
+│   ├── pose.txt
+│   └── points3d.ply          # optional initialization cloud
+├── DynamicColon/<scene>/
+│   ├── img/
+│   ├── depth/
+│   ├── ply/pc_0001.ply ...
+│   ├── transforms.json
+│   └── test/
+│       ├── img/
+│       ├── depth/
+│       └── transforms.json
+└── EndoMapper/<scene>/
+    ├── color/
+    ├── depth/
+    ├── pose.txt
+    └── dataset.json
+```
+
+The entry point selects the appropriate adapter from the input files:
+
+| Dataset | Initialization | Evaluation split |
+|---|---|---|
+| C3VDv2 | Supplied input cloud, or native first-frame RGB-D backprojection | Native every-eighth holdout convention |
+| DynamicColon | All vertices from the first supplied GT PLY | Root TRAIN160; separate TEST200 |
+| EndoMapper | First TRAIN RGB-D backprojection using prepared camera metadata | TRAIN/TEST assignments in `dataset.json` |
+
+EndoMapper requires calibrated, rectified images, camera poses and prepared depth priors; raw recordings cannot be passed directly to training. See [dataset formats](docs/datasets.md) for the exact conventions, validation commands and initialization details.
+
+## Training, evaluation and rendering
+
+Run the complete pipeline with a new output directory:
+
+```bash
+# C3VDv2
+CUDA_VISIBLE_DEVICES=0 bash run.sh \
+    datasets/C3VDv2/c1_sigmoid2_t4_v4 outputs/c1_sigmoid2
+
+# DynamicColon
+CUDA_VISIBLE_DEVICES=0 bash run.sh \
+    datasets/DynamicColon/data_transverse outputs/transverse
+
+# Prepared EndoMapper
+CUDA_VISIBLE_DEVICES=0 bash run.sh \
+    datasets/EndoMapper/seq033_cluster07 outputs/seq033
+```
+
+Each command trains from scratch with **seed 0, 100 coarse steps and 30,000 fine steps**, verifies both saved checkpoints, computes full TEST metrics and exports TRAIN/TEST RGB/depth renderings. Use one scene per GPU. Existing output directories are rejected to prevent accidental replacement.
+
+The shared settings are in [configs/colongraph.json](configs/colongraph.json). Checkpoints are saved at fine steps **1,000 and 30,000**; graph and initialization statistics are saved separately.
+
+To run individual phases:
 
 ```bash
 source activate.sh
-python -B tools/entry.py validate -s /absolute/dataset -m /absolute/input_validation.json
-python -B tools/entry.py train -s /absolute/dataset -m /absolute/new_output
-python -B tools/entry.py cold -s /absolute/dataset -m /absolute/output --iteration 1000
-python -B tools/entry.py cold -s /absolute/dataset -m /absolute/output --iteration 30000
-python -B tools/entry.py metrics -s /absolute/dataset -m /absolute/output
-python -B tools/entry.py render -s /absolute/dataset -m /absolute/output
+
+python -B tools/entry.py train \
+    -s datasets/DynamicColon/data_transverse -m outputs/transverse
+
+python -B tools/entry.py cold \
+    -s datasets/DynamicColon/data_transverse -m outputs/transverse --iteration 30000
+
+python -B tools/entry.py metrics \
+    -s datasets/DynamicColon/data_transverse -m outputs/transverse --iteration 30000
+
+python -B tools/entry.py render \
+    -s datasets/DynamicColon/data_transverse -m outputs/transverse --iteration 30000
 ```
 
-Optional `train --smoke` compresses fine milestones into12 updates; this is a plumbing check, not a30k quality benchmark. `metrics --max_frames N` marks a partial metric probe. Standard `run.sh` always executes the full protocol.
+Always use `tools/entry.py` for dataset-aware commands, including checkpoint evaluation. Use `render --skip_train` to export TEST only. Additional controls are described in [training and outputs](docs/training.md).
 
-## Verification and results
+## Outputs and evaluation
+
+```text
+outputs/<scene>/
+├── fine_state_1000.pth
+├── fine_state_30000.pth
+├── point_cloud/
+├── setup/
+├── status.json
+├── runtime.json
+├── evaluation/iteration_30000_colongraph/
+│   ├── summary.json
+│   ├── per_view.jsonl
+│   └── timing.json
+├── train/ours_30000/
+└── test/ours_30000/
+```
+
+Evaluation reports PSNR, fold-region PSNR, SSIM, AlexNet/VGG LPIPS, normalized depth error, fold depth error, TRAIN PSNR, rendering FPS and peak allocated GPU memory. DynamicColon additionally reports raw depth MSE, Chamfer distance and directional HD95.
+
+Depth priors for real sequences are not metric ground truth. DynamicColon geometry is reported in native scene coordinates. See [evaluation conventions](docs/evaluation.md) for masks, metric definitions and timing scope.
+
+## Validation
 
 ```bash
 source activate.sh
 python -B scripts/verify_source.py
-python -B -m unittest discover -s tests_no_gamma -v
+python -B -m unittest discover -s tests -v
 ```
 
-[Provenance](docs/NOGAMMA_PROVENANCE.json) records the original frozen source hashes. Model, loss, schedule, topology, optimizer and checkpoint code are unchanged. Packaging only updates documentation, metadata, wrappers and adapter checkout paths. [Six-scene metrics](docs/no_gamma_results.json) are from historical completed runs, not fresh training during publication.
+The package includes a source checksum manifest and tests for surface graphs, graph message passing, learned blending, relative-depth supervision and motion schedules. Checkpoint verification restores model and optimizer state and checks finite TRAIN/TEST renders.
 
-EndoMapper depth errors use a monocular prior. DynamicColon geometry is measured in native dataset coordinates; conversion to millimeters is not verified. Training time includes graph setup and requested saves. Datasets, checkpoints, rendered images, Conda environments and compiled CUDA binaries are not included.
+## Acknowledgements
+
+This implementation builds on publicly available work from [ColonSplat](https://github.com/wMito/ColonSplat), [RaDe-GS](https://github.com/HKUST-SAIL/RaDe-GS) and [3D Gaussian Splatting](https://github.com/graphdeco-inria/gaussian-splatting). We thank their authors and the dataset providers. Please cite the corresponding publications when using their methods or data.
 
 ## License
 
-Keep the root [LICENSE](LICENSE) and dependency notices. Gaussian-rasterization and simple-knn licensing is supplied in their respective `submodules/` directories and retains upstream terms. This source package grants no additional dataset or model-weight rights.
+See [LICENSE](LICENSE). Bundled third-party components retain their own license terms; see [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md). Datasets, pretrained weights, experiment outputs and Conda environments are distributed separately.

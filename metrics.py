@@ -7,6 +7,6 @@ if __name__=='__main__':
     p.add_argument('-s','--source_path',type=Path,required=True);p.add_argument('-m','--model_path',type=Path,required=True)
     p.add_argument('--iteration',type=int,default=-1);p.add_argument('--max_frames',type=int)
     p.add_argument('--geometry',action='store_true',help='Read DynamicColon GT PLY only for post-training CH/HD95')
-    p.add_argument('--tag',default='clean_plus')
+    p.add_argument('--tag',default='colongraph')
     from baseline.evaluation import evaluate
     evaluate(p.parse_args())

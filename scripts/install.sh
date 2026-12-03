@@ -4,7 +4,7 @@ set -euo pipefail
 PACKAGE_ROOT="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.." && pwd)"
 if [[ "${1:-}" == "--help" || "${1:-}" == "-h" ]]; then
     echo 'Usage: bash scripts/install.sh'
-    echo 'Run after conda env create -f environment.yml and conda activate colongraph_sc16.'
+    echo 'Run after conda env create -f environment.yml and conda activate colongraph.'
     exit 0
 fi
 if [[ $# -ne 0 ]]; then
@@ -12,7 +12,7 @@ if [[ $# -ne 0 ]]; then
     exit 2
 fi
 if [[ -z "${CONDA_PREFIX:-}" ]]; then
-    echo 'Activate the colongraph_sc16 Conda environment first.' >&2
+    echo 'Activate the colongraph Conda environment first.' >&2
     exit 1
 fi
 source "$PACKAGE_ROOT/activate.sh"

@@ -32,18 +32,14 @@ def fixture():
 
 
 class SC16GraphTests(unittest.TestCase):
-    def test_connected_graph_is_bitwise_identical_to_release(self):
-        import importlib.util
-        path = Path(__file__).parent / 'fixtures/v5_refine/baseline/topology.py'
-        spec = importlib.util.spec_from_file_location('original_topology', path)
-        original = importlib.util.module_from_spec(spec)
-        spec.loader.exec_module(original)
-        args = fixture()
-        old, old_d = original.build_e4(*args, return_geodesic=True)
-        new, new_d = build_e4(*args, return_geodesic=True)
-        for a, b in ((old_d, new_d), (old.edge_indices, new.edge_indices),
-                     (old.edge_weights, new.edge_weights)):
-            self.assertTrue(torch.equal(a, b))
+    def test_connected_graph_matches_reference_fingerprint(self):
+        import hashlib,json
+        expected=json.loads((Path(__file__).parent/'fixtures/graph_reference.json').read_text())
+        graph,distances=build_e4(*fixture(),return_geodesic=True)
+        values=dict(distances=distances,edge_indices=graph.edge_indices,edge_weights=graph.edge_weights)
+        for name,value in values.items():
+            actual=hashlib.sha256(value.contiguous().numpy().tobytes()).hexdigest()
+            self.assertEqual(actual,expected[name],name)
 
     def test_disconnected_surface_preserves_components_through_j8(self):
         x, z, ids, w, sc = fixture()

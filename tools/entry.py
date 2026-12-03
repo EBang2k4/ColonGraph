@@ -1,4 +1,4 @@
-"""Dataset adapters only: identical no_gamma model, losses and schedules."""
+"""ColonGraph training, checkpoint verification, evaluation and rendering."""
 import argparse
 import hashlib
 import json
@@ -43,12 +43,14 @@ def validate_dynamic(data, output):
 
 
 def main():
-    p=argparse.ArgumentParser()
+    p=argparse.ArgumentParser(description=__doc__)
     p.add_argument('phase',choices=['validate','train','cold','metrics','render'])
-    p.add_argument('-s',type=Path,required=True);p.add_argument('-m',type=Path,required=True)
+    p.add_argument('-s','--source_path',dest='s',type=Path,required=True)
+    p.add_argument('-m','--model_path',dest='m',type=Path,required=True)
     p.add_argument('--iteration',type=int,default=30000)
-    p.add_argument('--smoke',action='store_true',help='Milestone check, not a quality benchmark')
     p.add_argument('--max_frames',type=int,help='Partial evaluation/render probe only')
+    p.add_argument('--skip_train',action='store_true',help='Render TEST only')
+    p.add_argument('--lookat',action='store_true',help='Also export look-at camera trajectories')
     a=p.parse_args();data=a.s.resolve();model=a.m.resolve()
     os.chdir(SOURCE);sys.path.insert(0,str(SOURCE))
     dynamic=(data/'transforms.json').is_file()
@@ -63,7 +65,7 @@ def main():
     elif a.phase=='validate':
         assert (data/'pose.txt').is_file(), 'Expected C3VD pose.txt or prepared EndoMapper dataset.json'
         assert (data/'color').is_dir() and (data/'depth').is_dir()
-        print('Native C3VD structure found; use train --smoke for a GPU initialization check.')
+        print('Native C3VD structure found; use train for the full training pipeline.')
         return
     if a.phase=='cold':
         script='scripts/preflight_sc16.py'
@@ -76,11 +78,12 @@ def main():
         else:
             argv+=['--iteration',str(a.iteration)]
             if a.phase=='metrics':
-                argv+=['--tag','no_gamma_relative']
+                argv+=['--tag','colongraph']
                 if dynamic:argv+=['--geometry']
             else:argv+=['--skip_video']
-    if a.phase=='train' and a.smoke:argv+=['--smoke']
     if a.phase in ('metrics','render') and a.max_frames:argv+=['--max_frames',str(a.max_frames)]
+    if a.phase=='render' and a.skip_train:argv+=['--skip_train']
+    if a.phase=='render' and a.lookat:argv+=['--lookat']
     sys.argv=[str(SOURCE/script),*argv]
     runpy.run_path(str(SOURCE/script),run_name='__main__')
 

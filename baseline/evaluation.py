@@ -47,7 +47,7 @@ def evaluate(args):
     from utils.fold_diagnostics import fold_mask
     from utils.general_utils import build_rotation
     path=args.model_path.resolve();iteration=latest(path,args.iteration);data=args.source_path.resolve()
-    tag=getattr(args,'tag',None) or 'clean_plus'
+    tag=getattr(args,'tag',None) or 'colongraph'
     dest=path/'evaluation'/('iteration_'+str(iteration)+'_'+tag+('_probe' if args.max_frames else ''))
     dest.mkdir(parents=True,exist_ok=False)
     m,s,p,b,c,state=load(path,data,iteration)

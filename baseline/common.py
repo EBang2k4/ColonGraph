@@ -27,7 +27,7 @@ def configuration(data,out):
     from arguments import ModelParams,ModelHiddenParams,OptimizationParams,PipelineParams
     parser=argparse.ArgumentParser();groups=[ModelParams(parser),ModelHiddenParams(parser),OptimizationParams(parser),PipelineParams(parser)]
     c=parser.parse_args([])
-    for key,value in json.loads((ROOT/'configs/sc16_no_gamma.json').read_text()).items():setattr(c,key,value)
+    for key,value in json.loads((ROOT/'configs/colongraph.json').read_text()).items():setattr(c,key,value)
     c.source_path=str(data);c.model_path=str(out);c.dynamic_point_initialization='depth'
     c.node_initialization_reference='';c.gaussian_knn_reference='';c.gaussian_knn_save=''
     return c,groups

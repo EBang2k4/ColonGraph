@@ -8,7 +8,7 @@ elif [[ -d "$M2_PACKAGE_ROOT/../.env/conda-meta" ]]; then
 elif [[ -n "${CONDA_PREFIX:-}" ]]; then
     U8_CONDA_TARGET="$CONDA_PREFIX"
 else
-    U8_CONDA_TARGET="colongraph_sc16"
+    U8_CONDA_TARGET="colongraph"
 fi
 if [[ "${CONDA_PREFIX:-}" != "$U8_CONDA_TARGET" ]]; then
     if [[ -n "${COLONGRAPH_CONDA_BASE:-}" ]]; then
@@ -21,7 +21,7 @@ if [[ "${CONDA_PREFIX:-}" != "$U8_CONDA_TARGET" ]]; then
         U8_CONDA_BASE="$M2_PACKAGE_ROOT/../.tools/miniconda"
     fi
     if [[ ! -f "$U8_CONDA_BASE/etc/profile.d/conda.sh" ]]; then
-        echo 'Activate the colongraph_sc16 Conda environment first; see README.md.' >&2
+        echo 'Activate the colongraph Conda environment first; see README.md.' >&2
         return 1
     fi
     # Conda compiler hooks can reference unset variables under `set -u`.
